@@ -19,57 +19,85 @@
 <body>
 <main>
 <h1>Politique de confidentialité de l'application Maison</h1>
-<p class="muted">Dernière mise à jour : 31 octobre 2026</p>
+<p class="muted">Dernière mise à jour : 22 décembre 2026</p>
 
-<p>Maison (<code>fr.weavit.maison</code>) est une application Android privée qui pilote le serveur Home Assistant d'un foyer : alarme, ouvertures, caméras, énergie et météo. Elle est réservée aux membres de ce foyer.</p>
+<p>Maison (<code>fr.weavit.maison</code>) est une application Android privée qui pilote le serveur Home Assistant d'un foyer : alarme, ouvertures, caméras, énergie, météo, robots et voitures. Elle peut aussi envoyer à ce serveur la position du téléphone et celle des voitures, comme décrit plus bas. Elle est réservée aux membres de ce foyer.</p>
 
 <h2>Aucune collecte par le développeur</h2>
-<p>L'application n'envoie aucune donnée au développeur. Elle ne contient ni publicité, ni outil de statistiques, ni suivi, ni rapport de plantage automatique. Seules la carte météo, les notifications et la détection de présence font appel à des services extérieurs, décrits plus bas.</p>
+<p>L'application n'envoie aucune donnée au développeur. Elle ne contient ni publicité, ni outil de statistiques, ni suivi publicitaire, ni rapport de plantage automatique. Seules les cartes, les notifications, la localisation et la mise à jour de l'application font appel à des services extérieurs, décrits plus bas.</p>
 
 <h2>Communication avec votre serveur uniquement</h2>
-<p>En dehors de la carte météo et de la réception des notifications, l'application communique seulement avec le serveur Home Assistant dont l'adresse est saisie dans l'application ; les caméras passent elles aussi par ce serveur. Les états des équipements, les images des caméras et les commandes transitent directement entre le téléphone et ce serveur.</p>
+<p>En dehors de ces services, l'application communique seulement avec le serveur Home Assistant dont l'adresse est saisie dans l'application ; les caméras passent elles aussi par ce serveur. Les états des équipements, les images des caméras et les commandes transitent directement entre le téléphone et ce serveur.</p>
 <p>À la connexion, l'identifiant et le mot de passe Home Assistant servent uniquement à créer un jeton d'accès sur le serveur ; le mot de passe n'est jamais conservé. Le nom de ce jeton contient le modèle du téléphone, pour le reconnaître dans Home Assistant.</p>
 
-<h2>Carte météo</h2>
-<p>Quand l'onglet Carte de l'écran Météo est affiché, l'application interroge directement deux services publics, sans compte ni clé :</p>
+<h2>Cartes</h2>
+<p>L'application affiche des cartes dans plusieurs écrans : météo, personnes du foyer, voitures et robot tondeuse. Quand une carte est affichée, l'application interroge directement ces services publics, sans compte ni clé :</p>
 <ul>
-  <li><a href="https://open-meteo.com/">Open-Meteo</a>, pour les prévisions : la requête contient les coordonnées des points de la zone affichée (autour de la maison, ou là où la carte a été déplacée) ;</li>
-  <li>les serveurs de tuiles d'<a href="https://www.openstreetmap.org/">OpenStreetMap</a>, pour le fond de carte : la requête désigne les tuiles affichées.</li>
+  <li><a href="https://www.openstreetmap.org/">OpenStreetMap</a>, pour le fond de carte : la requête désigne les tuiles affichées ;</li>
+  <li><a href="https://www.esri.com/">Esri</a> (World Imagery), pour la vue satellite des cartes des personnes, des voitures et de la tondeuse, seulement si vous l'activez : la requête désigne les tuiles affichées ;</li>
+  <li><a href="https://open-meteo.com/">Open-Meteo</a>, pour les prévisions de la carte météo : la requête contient les coordonnées des points de la zone affichée (autour de la maison, ou là où la carte a été déplacée).</li>
 </ul>
-<p>Comme pour toute requête sur Internet, ces services voient l'adresse IP du téléphone. Aucune autre donnée ne leur est transmise : ni jeton, ni identifiant, ni information sur les équipements de la maison. Les tuiles sont gardées en cache sur le téléphone.</p>
+<p>Comme pour toute requête sur Internet, ces services voient l'adresse IP du téléphone. Les tuiles demandées correspondent à la zone affichée, donc aux environs de la maison, d'une personne ou d'une voiture quand la carte est centrée sur elles. L'application ne transmet à ces services ni jeton, ni identifiant, ni nom, ni information sur les équipements de la maison. Les tuiles sont gardées en cache sur le téléphone.</p>
+
 <h2>Notifications</h2>
 <p>Les alertes (intrusion, fumée, armement de l'alarme, détections des caméras, rappels) sont envoyées par un service installé sur le serveur du foyer, à travers <a href="https://firebase.google.com/docs/cloud-messaging">Firebase Cloud Messaging</a> de Google. Pour les recevoir, l'application s'inscrit auprès de Firebase, qui lui attribue un identifiant d'installation, et s'abonne aux familles d'alertes choisies dans ses réglages.</p>
-<p>Chaque message contient seulement le type d'alerte et son texte, par exemple « Intrusion détectée — Porte d'entrée » ou « Fenêtre restée ouverte — Salon », ainsi que l'heure. Google transporte ces messages jusqu'au téléphone. Les images des caméras ne passent pas par Google : l'application les charge directement depuis le serveur Home Assistant. Aucun jeton, aucune adresse de serveur et aucune position ne sont transmis à Firebase.</p>
+<p>Chaque message contient seulement le type d'alerte et son texte, par exemple « Intrusion détectée — Porte d'entrée » ou « Fenêtre restée ouverte — Salon », ainsi que l'heure et, pour une détection de caméra, un identifiant technique. Ce texte peut comporter le prénom d'un membre du foyer (par exemple la personne qui a armé l'alarme) ou, pour un véhicule reconnu par une caméra, son nom et sa plaque d'immatriculation. Google transporte ces messages jusqu'au téléphone. Les images des caméras ne passent pas par Google : l'application les charge directement depuis le serveur Home Assistant. Aucun jeton, aucune adresse de serveur et aucune coordonnée GPS ne sont transmis à Firebase.</p>
 <p>Firebase est utilisé sans Analytics ni aucun autre outil de statistiques.</p>
 
-<h2>Présence</h2>
-<p>Ce partage est désactivé par défaut. Si vous l'activez dans les réglages, l'application demande l'accès à la localisation précise, y compris en arrière-plan (« Toujours autoriser »). Elle s'en sert uniquement pour savoir quand le téléphone entre dans la zone « Maison » définie dans Home Assistant ou en sort, à l'aide du géorepérage des services Google Play, même application fermée.</p>
-<p>À chaque entrée ou sortie, l'application envoie à votre serveur Home Assistant le seul état « à la maison » ou « absent ». Votre position n'est transmise ni à ce serveur ni au développeur, et l'application ne garde aucun historique de vos déplacements. Pour s'enregistrer auprès du serveur, l'application lui communique le modèle et le fabricant du téléphone et la version d'Android. Le calcul de la position et du géorepérage est assuré par les services de localisation Google Play du téléphone, selon les règles de confidentialité de Google.</p>
-<p>Désactiver le partage, ou retirer l'autorisation dans les réglages d'Android, arrête la détection.</p>
+<h2>Présence et position du téléphone</h2>
+<p>Ce partage est désactivé par défaut. Si vous l'activez dans les réglages, l'application demande l'accès à la localisation précise, y compris en arrière-plan (« Toujours autoriser »). Même application fermée, elle envoie alors à votre serveur Home Assistant :</p>
+<ul>
+  <li>l'état « à la maison » ou « absent », quand le téléphone entre dans la zone « Maison » définie dans Home Assistant ou en sort ;</li>
+  <li>les coordonnées GPS du téléphone et leur précision, toutes les 5 minutes environ (Android peut espacer ces envois quand le téléphone est en veille).</li>
+</ul>
+<p>Ces informations servent à savoir qui est à la maison et à afficher les membres du foyer sur la carte de l'écran Personnes. Elles sont donc visibles des autres membres du foyer qui ont accès à ce serveur. Elles ne sont pas transmises au développeur.</p>
+<p>Pour s'enregistrer auprès du serveur, l'application lui communique le modèle et le fabricant du téléphone et la version d'Android. Le calcul de la position et du géorepérage est assuré par les services de localisation Google Play du téléphone, selon les règles de confidentialité de Google.</p>
+<p>Désactiver le partage, ou retirer l'autorisation dans les réglages d'Android, arrête ces envois. Les positions déjà reçues restent sur votre serveur (voir « Durée de conservation »).</p>
 
 <h2>Position de la voiture (version Android Automotive OS)</h2>
-<p>Cette section ne concerne que la version installée directement par le système Android de la voiture elle-même (Android Automotive OS), distincte de l'application installée sur le téléphone. Tant que la voiture est sous contact, l'application envoie, environ une fois par minute, la position GPS réelle de la voiture à votre serveur Home Assistant, qui lui attribue un traceur propre à la voiture (distinct de celui du téléphone). Contrairement au partage de présence du téléphone décrit ci-dessus, votre position n'est pas réduite à « à la maison »/« absent » : les coordonnées elles-mêmes quittent l'appareil.</p>
-<p>Cet envoi démarre automatiquement au démarrage du système de la voiture, sans réglage à activer dans l'application : il n'existe pas d'écran de réglages sur cette version. L'autorisation de localisation s'accorde depuis les réglages système d'Android Automotive OS, comme pour toute application. Aucune donnée de position n'est transmise au développeur ; elle ne va qu'à votre serveur Home Assistant.</p>
+<p>Cette section ne concerne que la version installée directement par le système Android de la voiture elle-même (Android Automotive OS), distincte de l'application installée sur le téléphone. Tant que le suivi est actif, l'application envoie, environ toutes les 5 secondes, la position GPS réelle de la voiture à votre serveur Home Assistant, qui lui attribue un traceur propre à la voiture (distinct de celui du téléphone). Ce suivi sert à afficher la voiture et ses trajets.</p>
+<p>Une fois la localisation autorisée, cet envoi démarre automatiquement au démarrage du système de la voiture, à l'ouverture de l'application ou lors d'un contrôle périodique (toutes les 15 minutes environ), sans réglage à activer dans l'application. L'autorisation s'accorde, et se retire pour arrêter le suivi, depuis les réglages système d'Android Automotive OS. Aucune donnée de position n'est transmise au développeur ; elle ne va qu'à votre serveur Home Assistant.</p>
 
 <h2>Véhicule Bluetooth (version téléphone)</h2>
-<p>Dans l'écran Voitures, vous pouvez déclarer un véhicule en l'associant à un appareil Bluetooth déjà appairé avec le téléphone (l'autoradio de la voiture, par exemple), sans lien avec Home Assistant. Pour proposer la liste des appareils à choisir, l'application lit la liste des appareils Bluetooth appairés sur le téléphone ; elle ne réalise aucun scan des appareils à proximité et ne lit aucune donnée échangée par la connexion Bluetooth elle-même, seulement son état connecté/déconnecté.</p>
-<p>Tant que le téléphone reste connecté à cet appareil, l'application enregistre la position GPS du téléphone pour reconstituer le trajet (tracé, distance, arrêts) affiché dans l'écran Voitures. Cet enregistrement s'arrête à la déconnexion Bluetooth. Ces trajets restent uniquement sur le téléphone : ils ne sont transmis ni à votre serveur Home Assistant, ni au développeur, et sont propres à cet appareil (non partagés entre plusieurs téléphones).</p>
+<p>Dans l'écran Voitures, vous pouvez déclarer un véhicule en l'associant à un appareil Bluetooth déjà appairé avec le téléphone (l'autoradio de la voiture, par exemple). Pour cela, l'application lit la liste des appareils appairés, puis, au début d'un trajet, regarde lequel est connecté afin de reconnaître la voiture. Elle ne recherche pas les appareils à proximité et ne lit aucune donnée échangée par la connexion Bluetooth.</p>
+<p>Si un véhicule est déclaré et la localisation autorisée, l'application relève la position GPS du téléphone toutes les 5 secondes environ pendant que le téléphone est relié à la voiture par Android Auto. Une notification reste affichée pendant ce temps. Le relevé s'arrête à la fin de la session Android Auto. Il ne dépend pas du réglage de partage de présence.</p>
+<p>Chaque position est :</p>
+<ul>
+  <li>enregistrée sur le téléphone, pour afficher le trajet (tracé, distance, arrêts) dans l'écran Voitures ;</li>
+  <li>envoyée à votre serveur Home Assistant, dans un traceur propre à ce véhicule et portant le nom que vous lui avez donné. Elle est donc visible des autres membres du foyer qui ont accès à ce serveur.</li>
+</ul>
+<p>Aucune de ces positions n'est transmise au développeur. Retirer le véhicule de l'application arrête les relevés suivants.</p>
+
+<h2>Arrivée à la maison (écran voiture)</h2>
+<p>Quand vous ouvrez l'application sur l'écran de la voiture et que la localisation est autorisée en arrière-plan, l'application demande aux services Google Play de l'appareil de signaler l'entrée dans un rayon de 300 m autour de la maison, pour vous proposer d'ouvrir le portail ou le garage. Cette surveillance ne dépend pas du partage de présence. Elle n'envoie par elle-même aucune position ; retirer l'autorisation de localisation l'arrête.</p>
+<p>Si vous activez l'ouverture automatique pour un véhicule Bluetooth, votre serveur Home Assistant utilise la position reçue de ce véhicule pour ouvrir le portail ou le garage à son approche.</p>
 
 <h2>Données stockées sur l'appareil</h2>
 <ul>
   <li>l'adresse du serveur Home Assistant ;</li>
   <li>le jeton d'accès, chiffré par le Keystore Android ;</li>
   <li>les préférences d'affichage (thème) et de notification ;</li>
-  <li>si la présence est partagée (téléphone), ou sur la version voiture : la position et le rayon de la zone « Maison » (téléphone uniquement), la dernière présence envoyée et l'adresse d'envoi vers le serveur (chiffrée par le Keystore Android) ;</li>
-  <li>les véhicules Bluetooth déclarés (nom, adresse de l'appareil appairé) et leurs trajets enregistrés.</li>
+  <li>si la position est partagée (téléphone), ou sur la version voiture : la position et le rayon de la zone « Maison » (téléphone uniquement), la dernière présence envoyée, le nom de la personne associée et l'adresse d'envoi vers le serveur (chiffrée par le Keystore Android) ;</li>
+  <li>les véhicules Bluetooth déclarés (nom, adresse de l'appareil appairé), leurs trajets enregistrés et leur adresse d'envoi vers le serveur (chiffrée par le Keystore Android) ;</li>
+  <li>deux journaux de diagnostic, limités aux 150 dernières lignes chacun : celui de la présence, sans coordonnées, et celui du suivi des voitures, qui contient les dernières coordonnées relevées. Ils ne sont jamais envoyés automatiquement.</li>
 </ul>
-<p>Ces données restent sur l'appareil (téléphone ou voiture) et sont supprimées avec l'application. Le jeton peut aussi être révoqué à tout moment depuis le profil Home Assistant.</p>
+<p>Ces données sont exclues des sauvegardes d'Android et sont supprimées de l'appareil avec l'application. Le jeton peut aussi être révoqué à tout moment depuis le profil Home Assistant.</p>
+
+<h2>Durée de conservation</h2>
+<ul>
+  <li><strong>Sur le téléphone :</strong> les trajets d'un véhicule Bluetooth sont gardés 35 jours ; les plus anciens sont effacés quand de nouvelles positions sont enregistrées. Retirer un véhicule n'efface pas ses trajets déjà enregistrés : pour les supprimer tout de suite, effacez les données de l'application dans les réglages d'Android, ou désinstallez-la.</li>
+  <li><strong>Sur votre serveur Home Assistant :</strong> les positions et présences reçues sont gardées selon la durée d'historique réglée sur ce serveur (10 jours par défaut dans Home Assistant). Désinstaller l'application ne les efface pas ; c'est depuis Home Assistant qu'elles se suppriment.</li>
+</ul>
+<p>Le développeur ne reçoit aucune de ces données et n'en conserve donc aucune.</p>
+
+<h2>Mise à jour de l'application</h2>
+<p>Installée depuis le Play Store, l'application demande au Play Store du téléphone si une nouvelle version existe et peut la télécharger avec votre accord, selon les règles de confidentialité de Google.</p>
 
 <h2>Codes d'alarme</h2>
 <p>Les codes d'alarme saisis sont transmis au serveur Home Assistant pour armer ou désarmer. Ils ne sont ni enregistrés ni journalisés par l'application.</p>
 
 <h2>Contact</h2>
-<p>Pour toute question : <a href="https://github.com/paranoramix-tech/maison-privacy/issues">ouvrir une demande sur GitHub</a>.</p>
+<p>Pour toute question : <a href="https://github.com/paranoramix-tech/maison-privacy/issues">ouvrir une demande sur GitHub</a>. Ces demandes sont publiques : n'y indiquez aucune information personnelle.</p>
 </main>
 </body>
 </html>
